@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import Lenis from "lenis";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   CheckCircle2,
@@ -10,16 +11,14 @@ import {
   Minus,
   Package,
   Plus,
-  ShoppingBag,
   ShoppingCart,
-  Sparkles,
   Trash2,
   Truck,
   X,
 } from "lucide-react";
 import GawaghorLogo from "@/components/GawaghorLogo";
 import JarIllustration from "@/components/JarIllustration";
-import VillageProcessStory from "@/components/VillageProcessStory";
+import GheeScrollCinema from "@/components/GheeScrollCinema";
 import { UI_TEXT, type Lang } from "@/lib/i18n";
 
 interface WeightOption {
@@ -123,6 +122,25 @@ export default function HomePage() {
   const [errorMsg, setErrorMsg] = useState("");
   const [confirmed, setConfirmed] = useState<ConfirmedOrder | null>(null);
 
+  // Smooth inertial scrolling (Lenis)
+  useEffect(() => {
+    const lenis = new Lenis({
+      duration: 1.25,
+      smoothWheel: true,
+    });
+    let rafId = 0;
+    function raf(time: number) {
+      lenis.raf(time);
+      rafId = requestAnimationFrame(raf);
+    }
+    rafId = requestAnimationFrame(raf);
+    return () => {
+      cancelAnimationFrame(rafId);
+      lenis.destroy();
+    };
+  }, []);
+
+  // Load dynamic config & weight tiers from SQLite
   useEffect(() => {
     fetch("/api/storefront")
       .then((r) => r.json())
@@ -258,33 +276,33 @@ export default function HomePage() {
     : whatsappDirectUrl;
 
   return (
-    <div className="min-h-screen bg-[#FDF7E7] text-[#4A2511] selection:bg-[#E59A15] selection:text-white">
-      {/* Header */}
-      <header className="sticky top-0 z-40 border-b border-[#4A2511]/10 bg-[#FDF7E7]/90 backdrop-blur-md">
+    <div className="min-h-screen overflow-x-clip bg-[#FDF7E7] text-[#4A2511] selection:bg-[#E59A15] selection:text-white">
+      {/* Floating Translucent Header (Casa Brulee style) */}
+      <header className="fixed inset-x-0 top-0 z-40 border-b border-[#4A2511]/10 bg-[#FDF7E7]/80 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
           <a href="#" className="flex items-center gap-3">
-            <GawaghorLogo className="h-11 w-11 rounded-xl shadow-sm ring-1 ring-[#4A2511]/15" />
+            <GawaghorLogo className="h-10 w-10 rounded-xl shadow-sm ring-1 ring-[#4A2511]/15" />
             <div>
-              <span className="block text-xl font-extrabold leading-tight text-[#4A2511]">
+              <span className="block text-lg font-extrabold leading-tight text-[#4A2511]">
                 {config.brand_name_bn}
               </span>
-              <span className="block text-[10px] font-bold tracking-[0.22em] text-[#C9820B]">
+              <span className="block text-[9px] font-bold tracking-[0.22em] text-[#C9820B]">
                 {config.brand_name_en}
               </span>
             </div>
           </a>
 
           <nav className="hidden items-center gap-6 text-sm font-bold md:flex">
-            <a href="#process" className="hover:text-[#C9820B]">
+            <a href="#process" className="transition hover:text-[#C9820B]">
               {t.navProcess}
             </a>
-            <a href="#order-ghee" className="hover:text-[#C9820B]">
+            <a href="#order-ghee" className="transition hover:text-[#C9820B]">
               {t.navOrder}
             </a>
             <a
               href="#order-ghee"
               onClick={() => setMode("wholesale")}
-              className="hover:text-[#C9820B]"
+              className="transition hover:text-[#C9820B]"
             >
               {t.navWholesale}
             </a>
@@ -300,6 +318,14 @@ export default function HomePage() {
               <Globe className="h-3.5 w-3.5 text-[#C9820B]" />
               {lang === "bn" ? "EN" : "বাং"}
             </button>
+
+            {/* Order Pill */}
+            <a
+              href="#order-ghee"
+              className="hidden rounded-full bg-[#E59A15] px-4 py-2 text-xs font-extrabold text-white shadow-sm transition hover:bg-[#C9820B] sm:inline-block"
+            >
+              {t.orderNow}
+            </a>
 
             {/* Cart Button */}
             <button
@@ -319,86 +345,32 @@ export default function HomePage() {
         </div>
       </header>
 
-      {/* Hero Section (Casa Brulee editorial luxury animation) */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-[#FAF0D7] to-[#FDF7E7] py-14 sm:py-24">
-        <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-2">
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7 }}
-            className="space-y-6"
-          >
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#E59A15]/40 bg-[#FFFDF5] px-4 py-1.5 text-xs font-bold text-[#9A5B04] shadow-sm">
-              <Sparkles className="h-3.5 w-3.5 text-[#E59A15]" />
-              {lang === "bn" ? config.hero_badge_bn : config.hero_badge_en}
-            </div>
-
-            <h1 className="text-4xl font-extrabold leading-[1.12] tracking-tight text-[#4A2511] sm:text-6xl">
-              {lang === "bn" ? config.hero_title_bn : config.hero_title_en}
-            </h1>
-
-            <p className="max-w-xl text-base leading-relaxed text-[#6B4226] sm:text-lg">
-              {lang === "bn" ? config.hero_subtitle_bn : config.hero_subtitle_en}
-            </p>
-
-            <div className="flex flex-wrap items-center gap-3 pt-2">
-              <a
-                href="#order-ghee"
-                className="inline-flex items-center gap-2 rounded-full bg-[#E59A15] px-7 py-3.5 text-sm font-extrabold text-white shadow-md transition hover:bg-[#C9820B]"
-              >
-                <ShoppingBag className="h-4 w-4" />
-                {t.orderNow}
-              </a>
-              <a
-                href={whatsappDirectUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-2 rounded-full border-2 border-[#16A34A] bg-white px-6 py-3 text-sm font-bold text-[#15803D] transition hover:bg-[#16A34A] hover:text-white"
-              >
-                <MessageCircle className="h-4 w-4" />
-                {config.whatsapp_number}
-              </a>
-            </div>
-
-            <p className="text-xs font-semibold text-[#9A5B04]">↓ {t.scrollHint}</p>
-          </motion.div>
-
-          {/* Animated Clear Plastic Jar Showcase */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.92 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.8 }}
-            className="relative flex flex-col items-center justify-center rounded-3xl border border-[#4A2511]/10 bg-[#FFFDF7] p-8 shadow-2xl"
-          >
-            <motion.div
-              animate={{ y: [0, -8, 0] }}
-              transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-            >
-              <JarIllustration className="h-72 w-72 sm:h-80 sm:w-80" />
-            </motion.div>
-            <div className="mt-2 text-center">
-              <p className="text-lg font-extrabold text-[#4A2511]">
-                {lang === "bn" ? config.item_name_bn : config.item_name_en}
-              </p>
-              <p className="text-xs font-semibold text-[#6B4226]">{t.jarLabel}</p>
-            </div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* Scroll-Animated 10-Stage Village Ghee Process */}
-      <VillageProcessStory
+      {/* Full-Screen Sticky Scroll-Animated Ghee Cinema (10 Village Stages) */}
+      <GheeScrollCinema
         lang={lang}
-        eyebrow={t.processEyebrow}
-        heading={t.processHeading}
+        brandTagBn={config.brand_name_bn}
+        brandTagEn={config.brand_name_en}
+        whatsappNumber={config.whatsapp_number}
+        orderBtnText={t.orderNow}
       />
 
       {/* Single Item Dynamic Weight Builder + Retail & Wholesale */}
       <section id="order-ghee" className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
-        <div className="grid items-center gap-10 rounded-3xl border border-[#4A2511]/15 bg-[#FFFDF7] p-6 shadow-xl sm:p-12 lg:grid-cols-12">
+        <motion.div
+          initial={{ opacity: 0, y: 36 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+          className="grid items-center gap-10 rounded-3xl border border-[#4A2511]/15 bg-[#FFFDF7] p-6 shadow-xl sm:p-12 lg:grid-cols-12"
+        >
           {/* Left: Clear Jar Visual */}
           <div className="flex flex-col items-center rounded-3xl bg-[#FAF0D7]/70 p-8 lg:col-span-5">
-            <JarIllustration className="h-64 w-64 sm:h-72 sm:w-72" />
+            <motion.div
+              animate={{ y: [0, -8, 0] }}
+              transition={{ duration: 3.8, repeat: Infinity, ease: "easeInOut" }}
+            >
+              <JarIllustration className="h-64 w-64 sm:h-72 sm:w-72" />
+            </motion.div>
             <span className="mt-3 rounded-full bg-[#DCFCE7] px-3.5 py-1 text-xs font-bold text-[#166534]">
               {t.inStock}: {config.stock_litres} {t.litresUnit}
             </span>
@@ -551,7 +523,7 @@ export default function HomePage() {
               /* Wholesale / Bulk Mode */
               <div className="space-y-5">
                 <div className="rounded-2xl border border-[#E59A15]/40 bg-[#FAF0D7] p-4 text-xs font-bold text-[#9A5B04]">
-                  <Package className="mb-1 inline h-4 w-4 mr-1.5" />
+                  <Package className="mr-1.5 mb-1 inline h-4 w-4" />
                   {t.wholesaleRule
                     .replace("{min}", String(config.wholesale_min_litres))
                     .replace("{pct}", String(config.wholesale_discount_percent))}
@@ -620,7 +592,7 @@ export default function HomePage() {
               </div>
             )}
           </div>
-        </div>
+        </motion.div>
       </section>
 
       {/* Slide-Over Cart & COD Checkout Drawer */}
