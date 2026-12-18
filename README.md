@@ -57,9 +57,11 @@ gawaghor/
 ## 1. Running Locally on Your Computer
 
 ### Requirements
+
 - **Node.js v22.5+ or v24+** (tested on `v24.19.0`)
 
 ### Start the Local Server
+
 Open Command Prompt inside the `gawaghor` folder and run:
 
 ```cmd
@@ -68,6 +70,7 @@ npm run dev
 ```
 
 Open your browser:
+
 - **Store / Landing Page:** `http://localhost:3000`
 - **Control Panel:** `http://localhost:3000/admin`
 - **Default Local Admin Password:** `gawaghor123`
@@ -95,6 +98,7 @@ Tables (`products`, `orders`, `settings`) and default 500ml / 1L products are cr
 ## 3. Pushing Changes to GitHub
 
 First-time setup:
+
 ```cmd
 git init
 git add .
@@ -105,6 +109,7 @@ git push -u origin main
 ```
 
 Whenever you edit code later:
+
 ```cmd
 git add .
 git commit -m "Describe your change"
@@ -121,11 +126,11 @@ git push
 2. Click **Add New... → Project** and import your `gawaghor` repository.
 3. Open **Environment Variables** and add these **3 variables**:
 
-| Variable Name | Value |
-|---|---|
+| Variable Name          | Value                                      |
+| ---------------------- | ------------------------------------------ |
 | `TURSO_DATABASE_URL` | Your Turso Database URL (`libsql://...`) |
-| `TURSO_AUTH_TOKEN` | Your Turso Auth Token |
-| `ADMIN_PASSWORD` | Your private Control Panel password |
+| `TURSO_AUTH_TOKEN`   | Your Turso Auth Token                      |
+| `ADMIN_PASSWORD`     | Your private Control Panel password        |
 
 4. Click **Deploy**.
 5. Your site will be live at `https://your-project-name.vercel.app` and your Control Panel at `https://your-project-name.vercel.app/admin`.
@@ -137,9 +142,11 @@ Every time you `git push` to GitHub, Vercel automatically rebuilds and updates y
 ## 5. How to Customize Later
 
 ### Change Prices, Stock, or Delivery Fees
+
 Log into `/admin`, edit the numbers, and click **Save** or **Update Delivery Fees**. No code changes needed.
 
 ### Change the WhatsApp Number
+
 1. Open `app/page.tsx` and update line:
    ```ts
    const WHATSAPP_NUMBER = "8801234567899";
@@ -147,6 +154,7 @@ Log into `/admin`, edit the numbers, and click **Save** or **Update Delivery Fee
 2. Also update the displayed phone text (`+880 1234-567899`) in `app/page.tsx` and default number in `lib/db.ts`.
 
 ### Replace SVG Bottle Art with Real Bottle Photos (Optional)
+
 1. Put `bottle-500ml.jpg` and `bottle-1l.jpg` inside the `public/` folder.
 2. In `app/page.tsx`, replace `<BottleIllustration ... />` with `<img src="/bottle-500ml.jpg" ... />` and `<img src="/bottle-1l.jpg" ... />`.
 
